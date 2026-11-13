@@ -75,7 +75,7 @@ echo "==> Compiling ${#SOURCES[@]} LibRaw sources per slice"
 
 JOBS="$(sysctl -n hw.ncpu)"
 SLICES=(
-    "macosx arm64-apple-macos26.0"
+    "macosx arm64-apple-macos15.0"
     "iphoneos arm64-apple-ios26.0"
     "iphonesimulator arm64-apple-ios26.0-simulator"
 )

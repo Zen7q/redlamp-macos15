@@ -55,8 +55,10 @@ public extension EditorModel {
             return performed
         }
         if let performed = performHealthShortcut(action) ?? performStackShortcut(action)
-            ?? performPainterShortcut(action) ?? performSourceShortcut(action) ?? performModuleShortcut(action)
-            ?? performGridShortcut(action) ?? performPanelShortcut(action) ?? performFileShortcut(action)
+            ?? performPainterShortcut(action) ?? performSourceShortcut(action) ?? performModuleShortcut(action) {
+            return performed
+        }
+        if let performed = performGridShortcut(action) ?? performPanelShortcut(action) ?? performFileShortcut(action)
             ?? performCullingShortcut(action, shifted: shifted) {
             return performed
         }
@@ -232,8 +234,11 @@ public extension EditorModel {
             return available
         }
         if let available = canPerformHealthShortcut(action) ?? canPerformStackShortcut(action)
-            ?? canPerformPainterShortcut(action) ?? canPerformSourceShortcut(action)
-            ?? canPerformModuleShortcut(action) ?? canPerformGridShortcut(action) ?? canPerformPanelShortcut(action)
+            ?? canPerformPainterShortcut(action) ?? canPerformSourceShortcut(action) ??
+            canPerformModuleShortcut(action) {
+            return available
+        }
+        if let available = canPerformGridShortcut(action) ?? canPerformPanelShortcut(action)
             ?? canPerformFileShortcut(action) ?? canPerformCullingShortcut(action) {
             return available
         }

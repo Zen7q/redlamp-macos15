@@ -133,14 +133,13 @@ final class ModulePickerSlot: NSView {
     /// The toolbar's glass behind an item: as tall and as round as AppKit's.
     private static let platterHeight: CGFloat = 36
     private let picker: ModulePickerView
-    private let platter = NSGlassEffectView()
+    private let platter: NSView
 
     init(picker: ModulePickerView) {
         self.picker = picker
+        platter = glassPlatter(containing: picker, cornerRadius: Self.platterHeight / 2)
         let width = picker.intrinsicContentSize.width
         super.init(frame: CGRect(x: 0, y: 0, width: width, height: Self.platterHeight))
-        platter.cornerRadius = Self.platterHeight / 2
-        platter.contentView = picker
         addSubview(platter)
         NSLayoutConstraint.activate([
             widthAnchor.constraint(greaterThanOrEqualToConstant: width),

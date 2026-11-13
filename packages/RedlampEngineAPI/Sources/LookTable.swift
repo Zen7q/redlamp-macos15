@@ -159,24 +159,36 @@ public struct LookTable: Sendable, Hashable {
         if f.x > f.y {
             if f.y > f.z {
                 let c100 = c(1, 0, 0), c110 = c(1, 1, 0)
-                return c000 + f.x * (c100 - c000) + f.y * (c110 - c100) + f.z * (c111 - c110)
+                let first: SIMD3<Float> = c000 + f.x * (c100 - c000)
+                let second: SIMD3<Float> = first + f.y * (c110 - c100)
+                return second + f.z * (c111 - c110)
             } else if f.x > f.z {
                 let c100 = c(1, 0, 0), c101 = c(1, 0, 1)
-                return c000 + f.x * (c100 - c000) + f.z * (c101 - c100) + f.y * (c111 - c101)
+                let first: SIMD3<Float> = c000 + f.x * (c100 - c000)
+                let second: SIMD3<Float> = first + f.z * (c101 - c100)
+                return second + f.y * (c111 - c101)
             } else {
                 let c001 = c(0, 0, 1), c101 = c(1, 0, 1)
-                return c000 + f.z * (c001 - c000) + f.x * (c101 - c001) + f.y * (c111 - c101)
+                let first: SIMD3<Float> = c000 + f.z * (c001 - c000)
+                let second: SIMD3<Float> = first + f.x * (c101 - c001)
+                return second + f.y * (c111 - c101)
             }
         } else {
             if f.z > f.y {
                 let c001 = c(0, 0, 1), c011 = c(0, 1, 1)
-                return c000 + f.z * (c001 - c000) + f.y * (c011 - c001) + f.x * (c111 - c011)
+                let first: SIMD3<Float> = c000 + f.z * (c001 - c000)
+                let second: SIMD3<Float> = first + f.y * (c011 - c001)
+                return second + f.x * (c111 - c011)
             } else if f.z > f.x {
                 let c010 = c(0, 1, 0), c011 = c(0, 1, 1)
-                return c000 + f.y * (c010 - c000) + f.z * (c011 - c010) + f.x * (c111 - c011)
+                let first: SIMD3<Float> = c000 + f.y * (c010 - c000)
+                let second: SIMD3<Float> = first + f.z * (c011 - c010)
+                return second + f.x * (c111 - c011)
             } else {
                 let c010 = c(0, 1, 0), c110 = c(1, 1, 0)
-                return c000 + f.y * (c010 - c000) + f.x * (c110 - c010) + f.z * (c111 - c110)
+                let first: SIMD3<Float> = c000 + f.y * (c010 - c000)
+                let second: SIMD3<Float> = first + f.x * (c110 - c010)
+                return second + f.z * (c111 - c110)
             }
         }
     }

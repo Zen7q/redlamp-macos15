@@ -271,9 +271,11 @@
                 func ranked(_ counts: [String: Int], _ count: Int) -> [String] {
                     counts.sorted { $0.value > $1.value }.prefix(count).map { "\($0.value)\t\($0.key)" }
                 }
-                let lines = ["\(inside) samples inside \(marker)", "", "Under it, by samples:"] + ranked(inclusive, 150)
-                    + ["", "Innermost:"] + ranked(innermost, 60)
-                    + ["", "\(busy) busy samples of \(all.count), by the functions on them:"] + ranked(everywhere, 150)
+                var lines = ["\(inside) samples inside \(marker)", "", "Under it, by samples:"]
+                lines += ranked(inclusive, 150)
+                lines += ["", "Innermost:"] + ranked(innermost, 60)
+                lines += ["", "\(busy) busy samples of \(all.count), by the functions on them:"]
+                lines += ranked(everywhere, 150)
                 try? (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)
             }
 

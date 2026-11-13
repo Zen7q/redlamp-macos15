@@ -92,7 +92,11 @@ enum PaletteCatalog {
         let pickers = PaletteSection(
             title: "Pickers", items: pageItems(editor: editor).filter { !listed.contains($0.kind) },
         )
-        return (top + [pickers]).filter { !$0.items.isEmpty } + sliders.prefix(1) + actions + sliders.dropFirst()
+        var sections = (top + [pickers]).filter { !$0.items.isEmpty }
+        sections += sliders.prefix(1)
+        sections += actions
+        sections += sliders.dropFirst()
+        return sections
     }
 
     /// The commands run last from the palette that it can still list (LIB-19).

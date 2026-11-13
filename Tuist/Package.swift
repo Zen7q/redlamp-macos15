@@ -7,7 +7,7 @@ let package = Package(
         // Only the app target links it, and a Mac App Store build must leave it out.
         .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.0"),
         // Generative fill on the Mac (RM-10; DEC-25 approved it).
-        .package(url: "https://github.com/ml-explore/mlx-swift", exact: "0.32.3"),
+        .package(url: "https://github.com/ml-explore/mlx-swift", exact: "0.31.4"),
     ],
 )
 

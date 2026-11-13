@@ -37,10 +37,10 @@ final class LibraryFilterBarView: NSView, NSTokenFieldDelegate, ThemeFollowing {
     )
     private let presets = FilterPopUp(identifier: "library.filter.presets", tip: "Filter Presets", large: true)
     private let lock = FilterBarButton(identifier: "library.filter.lock", symbol: "lock.open", tip: "Lock Filters")
-    let field = FilterSearchField()
+    let field: FilterSearchField
     /// The field's capsule: the regular glass of the toolbar's own buttons and the Library and Develop picker, in
     /// either appearance.
-    private let fieldGlass = NSGlassEffectView()
+    private let fieldGlass: NSView
     private let attributes: FilterAttributeRow
     let columns: FilterColumnsView
     /// The completions of the term being typed, shown over the grid under it.
@@ -54,6 +54,9 @@ final class LibraryFilterBarView: NSView, NSTokenFieldDelegate, ThemeFollowing {
 
     init(model: EditorModel) {
         self.model = model
+        let field = FilterSearchField()
+        self.field = field
+        fieldGlass = glassPlatter(containing: field, cornerRadius: FilterSearchField.height / 2)
         offers = FilterOffersView(model: model)
         attributes = FilterAttributeRow(model: model)
         columns = FilterColumnsView(model: model)
@@ -91,9 +94,6 @@ final class LibraryFilterBarView: NSView, NSTokenFieldDelegate, ThemeFollowing {
         field.metadataButton.action = #selector(metadataChosen)
         field.toolTip = "Words find names, folders, keywords and captions; terms such as rating>=3 camera:X-T5 "
             + "kw:birds -flag:reject filter, Tab completing them"
-        fieldGlass.cornerRadius = FilterSearchField.height / 2
-        fieldGlass.contentView = field
-        fieldGlass.style = .regular
         completions.onChoose = { [weak self] completion in self?.accept(completion) }
         for view: NSView in [
             fieldGlass,

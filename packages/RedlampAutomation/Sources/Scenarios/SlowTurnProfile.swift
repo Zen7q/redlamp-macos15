@@ -101,18 +101,18 @@
             let slowSamples = busy.filter { sample in
                 slowTurns.contains { sample.time >= $0.start && sample.time <= $0.end }
             }
-            let lines = [
+            var lines = [
                 "\(phase): \(durations.count) turns, \(slowTurns.count) over \(Self.slow) ms "
                     + String(format: "(%.1f ms in all)", slowTurns.reduce(0) { $0 + $1.milliseconds })
                     + ", \(busy.count) busy samples of \(all.count), \(sampled) in the slow turns",
                 "", "The slow turns, the slowest first:",
-            ] + turnLines + ["", "The slow turns' calls, outermost first, those on 1% of their samples or more:"]
-                + Self.tree(slowSamples.map(\.symbols)) + ["", "In the slow turns, by samples:"] + ranked(
-                    inclusive,
-                    200,
-                )
-                + ["", "Innermost in the slow turns:"] + ranked(innermost, 80)
-                + ["", "Every busy sample, by the functions on them:"] + ranked(everywhere, 150)
+            ]
+            lines += turnLines
+            lines += ["", "The slow turns' calls, outermost first, those on 1% of their samples or more:"]
+            lines += Self.tree(slowSamples.map(\.symbols))
+            lines += ["", "In the slow turns, by samples:"] + ranked(inclusive, 200)
+            lines += ["", "Innermost in the slow turns:"] + ranked(innermost, 80)
+            lines += ["", "Every busy sample, by the functions on them:"] + ranked(everywhere, 150)
             try? (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)
         }
 

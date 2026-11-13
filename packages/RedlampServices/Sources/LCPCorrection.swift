@@ -99,10 +99,13 @@ extension LCPProfile {
         guard let shot else { return [] }
         let apex = aperture.flatMap { $0 > 0 ? 2 * log2($0) : nil }
         return bracket(focalLengths, shot).flatMap { focal, focalWeight in
-            let byAperture = Dictionary(grouping: byFocalLength[focal] ?? []) {
-                ($0.apertureValue * 1000).rounded() / 1000
+            let groups: [Double: [SubProfile]] = Dictionary(grouping: byFocalLength[focal] ?? []) { profile in
+                let thousandths = (profile.apertureValue * 1000).rounded()
+                return thousandths / 1000
             }
-            .compactMapValues { group in group.max { ($0.focusDistance ?? 0) < ($1.focusDistance ?? 0) } }
+            let byAperture: [Double: SubProfile] = groups.compactMapValues { group in
+                group.max { ($0.focusDistance ?? 0) < ($1.focusDistance ?? 0) }
+            }
             let apertures = byAperture.keys.sorted()
             return bracket(apertures, apex ?? apertures.last ?? 0).compactMap { value, weight in
                 byAperture[value].map { (subProfile: $0, weight: focalWeight * weight) }

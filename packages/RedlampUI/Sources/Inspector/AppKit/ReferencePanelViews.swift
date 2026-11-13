@@ -65,20 +65,23 @@ import SwiftUI
         let bloom: [ParameterID] = [.bloomAmount, .bloomSize]
         let leak: [ParameterID] = [.leakAmount, .leakWarmth, .leakVariation]
         let dust: [ParameterID] = [.dustAmount, .scratchAmount]
-        return rows.panel(
-            .effects,
-            rows: [
-                rows.header("Post-Crop Vignetting", vignette),
-                rows.controls("Style", VignetteStylePicker()),
-            ] + rows.sliders(vignette) + [rows.header("Grain", grain)] + rows.sliders(grain)
-                + [rows.header("Halation", halation)] + rows.sliders(halation)
-                + [rows.header("Bloom", bloom)] + rows.sliders(bloom)
-                + [rows.header("Light Leak", leak)] + rows.sliders(leak)
-                + [rows.header("Dust & Scratches", dust)] + rows.sliders(dust)
-                + [rows.native(FrameOverPhotoSection())]
-                + [rows.header("Camera Recipe", PanelID.cameraRecipeParameters), rows.native(FirmwareModelControls())]
-                + rows.sliders(PanelID.cameraRecipeParameters),
-        )
+        var contents = [
+            rows.header("Post-Crop Vignetting", vignette),
+            rows.controls("Style", VignetteStylePicker()),
+        ]
+        contents += rows.sliders(vignette)
+        for (title, parameters) in [
+            ("Grain", grain), ("Halation", halation), ("Bloom", bloom),
+            ("Light Leak", leak), ("Dust & Scratches", dust),
+        ] {
+            contents.append(rows.header(title, parameters))
+            contents += rows.sliders(parameters)
+        }
+        contents.append(rows.native(FrameOverPhotoSection()))
+        contents.append(rows.header("Camera Recipe", PanelID.cameraRecipeParameters))
+        contents.append(rows.native(FirmwareModelControls()))
+        contents += rows.sliders(PanelID.cameraRecipeParameters)
+        return rows.panel(.effects, rows: contents)
     }
 
     public static func border(model: EditorModel) -> PanelSectionView {

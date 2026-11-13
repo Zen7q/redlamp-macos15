@@ -33,7 +33,7 @@ struct ProvenanceBanner: View {
             .font(.system(size: 12))
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
-            .glassEffect(.regular, in: .capsule)
+            .redlampGlass(in: Capsule())
             .accessibilityElement(children: .contain)
             .automationIdentifier("provenance.notice")
         }

@@ -282,8 +282,13 @@ public final class PhotoKitLibrary: ApplePhotosLibrary {
         case .pairedVideo: .pairedVideo
         default: .other
         }
+        let type: String = if #available(macOS 26, iOS 26, *) {
+            resource.contentType.identifier
+        } else {
+            resource.uniformTypeIdentifier
+        }
         return ApplePhotosResource(
-            kind: kind, type: resource.contentType.identifier, originalFilename: resource.originalFilename,
+            kind: kind, type: type, originalFilename: resource.originalFilename,
             pixelWidth: resource.pixelWidth > 0 ? resource.pixelWidth : nil,
             pixelHeight: resource.pixelHeight > 0 ? resource.pixelHeight : nil,
         )

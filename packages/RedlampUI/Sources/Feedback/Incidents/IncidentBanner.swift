@@ -35,7 +35,7 @@ struct IncidentBanner: View {
             .font(.system(size: 12, weight: .medium))
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .glassEffect(.regular, in: .rect(cornerRadius: 16))
+            .redlampGlass(in: RoundedRectangle(cornerRadius: 16))
             .accessibilityElement(children: .contain)
             .automationIdentifier("incident.banner")
         }

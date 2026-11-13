@@ -159,7 +159,7 @@ INCLUDES="-I$GENERATED -I$SRC -I$SRC/lib/include -I$SRC/third_party/highway"
 INCLUDES+=" -I$SRC/third_party/brotli/c/include -I$SRC/third_party/skcms"
 JOBS="${JOBS:-$(sysctl -n hw.ncpu)}"
 SLICES=(
-    "macosx arm64-apple-macos26.0"
+    "macosx arm64-apple-macos15.0"
     "iphoneos arm64-apple-ios26.0"
     "iphonesimulator arm64-apple-ios26.0-simulator"
 )

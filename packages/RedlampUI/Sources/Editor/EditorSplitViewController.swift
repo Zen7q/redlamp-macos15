@@ -35,7 +35,9 @@ final class EditorSplitViewController: NSSplitViewController {
         sidebarItem.canCollapseFromWindowResize = false
 
         let contentItem = NSSplitViewItem(viewController: content)
-        contentItem.automaticallyAdjustsSafeAreaInsets = true
+        if #available(macOS 26, *) {
+            contentItem.automaticallyAdjustsSafeAreaInsets = true
+        }
 
         inspectorItem = NSSplitViewItem(inspectorWithViewController: PaneViewController(
             model: model, theme: theme, width: PanelMetrics.inspectorNominal, library: LibraryInfoColumn.init(model:),

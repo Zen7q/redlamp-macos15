@@ -181,7 +181,8 @@ final class ColorWheelView: LayerDrawnView, HeightProviding {
             degrees += 360
         }
         model.setValue(range.hueParameter, degrees)
-        model.setValue(range.saturationParameter, min(hypot(dx, dy) / radius, 1) * 100)
+        let saturation = Double(hypot(dx, dy) / radius)
+        model.setValue(range.saturationParameter, min(saturation, 1) * 100)
     }
 }
 

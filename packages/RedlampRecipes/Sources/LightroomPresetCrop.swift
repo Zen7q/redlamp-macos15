@@ -54,7 +54,9 @@ public struct LightroomCrop: Sendable, Hashable {
         let size = Self.turned((SIMD2(right, bottom) - SIMD2(left, top)) * storedScale, by: -angle)
         guard size.x > 0, size.y > 0 else { return nil }
 
-        let centre = orientation.matrix * cameraOrientation.matrix * SIMD3((left + right) / 2, (top + bottom) / 2, 1)
+        let storedCentre = SIMD3<Double>((left + right) / 2, (top + bottom) / 2, 1)
+        let orientationMatrix = orientation.matrix * cameraOrientation.matrix
+        let centre = orientationMatrix * storedCentre
         let quarterTurns = cameraOrientation.quarterTurns + orientation.quarterTurns
         let upright = quarterTurns % 2 == 1 ? SIMD2(size.y, size.x) : size
         // A mirror turns the crop the other way. Redlamp turns the photo clockwise under an

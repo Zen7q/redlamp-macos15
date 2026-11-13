@@ -41,7 +41,7 @@ struct PaletteHintCapsule: View {
         .fixedSize()
         // Washed like the pane, so it reads over a bright photo as well as inside the list.
         .background(colors.panelBackground.opacity(0.82), in: .capsule)
-        .glassEffect(.regular, in: .capsule)
+        .redlampGlass(in: Capsule())
     }
 }
 

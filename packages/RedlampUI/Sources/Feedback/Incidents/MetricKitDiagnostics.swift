@@ -19,11 +19,14 @@ public final class MetricKitDiagnostics: NSObject, MXMetricManagerSubscriber, Se
     }
 
     public func start() {
-        MXMetricManager.shared.add(self)
+        if #available(macOS 26, *) {
+            MXMetricManager.shared.add(self)
+        }
     }
 
     /// Called on a background queue.
     public func didReceive(_ payloads: [MXDiagnosticPayload]) {
+        guard #available(macOS 26, *) else { return }
         var incidents: [Incident] = []
         for payload in payloads {
             for crash in payload.crashDiagnostics ?? [] where crash.metaData.bundleIdentifier == bundleID {

@@ -203,7 +203,9 @@ public struct StackSelection: Sendable, Equatable {
         guard lhs.count == rhs.count, lhs.active == rhs.active else { return false }
         let (left, right) = (lhs.bits.words, rhs.bits.words)
         return (0 ..< max(left.count, right.count)).allSatisfy { index in
-            (index < left.count ? left[index] : 0) == (index < right.count ? right[index] : 0)
+            let leftWord = index < left.count ? left[index] : 0
+            let rightWord = index < right.count ? right[index] : 0
+            return leftWord == rightWord
         }
     }
 }

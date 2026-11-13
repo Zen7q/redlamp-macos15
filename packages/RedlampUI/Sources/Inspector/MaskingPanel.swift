@@ -882,7 +882,8 @@ struct RangeBar: View {
                     dragging = index
                     model.beginEdit()
                 }
-                onChange(Self.moving(index, to: gesture.location.x / max(width, 1) * 100, in: range))
+                let fraction = gesture.location.x / max(width, 1)
+                onChange(Self.moving(index, to: Double(fraction) * 100, in: range))
             }
             .onEnded { _ in
                 dragging = nil

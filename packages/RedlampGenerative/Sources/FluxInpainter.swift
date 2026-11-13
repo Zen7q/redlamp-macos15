@@ -9,8 +9,10 @@ public struct FlowMatchSchedule: Hashable, Sendable {
 
     public init(steps: Int, imageTokens: Int) {
         let mu = Self.mu(imageTokens: imageTokens, steps: steps)
+        let range = 1 - 1 / Double(steps)
+        let intervals = Double(max(steps - 1, 1))
         let shifted = (0 ..< steps).map { index -> Float in
-            let t = Float(1 - Double(index) * (1 - 1 / Double(steps)) / Double(max(steps - 1, 1)))
+            let t = Float(1 - Double(index) * range / intervals)
             return Float(exp(mu) / (exp(mu) + Double(1 / t - 1)))
         }
         sigmas = shifted + [0]

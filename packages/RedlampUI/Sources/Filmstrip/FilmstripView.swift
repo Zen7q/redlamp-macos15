@@ -135,7 +135,7 @@ struct FilmstripStatus: View {
             .padding(.horizontal, 10)
             .frame(height: 26)
             .background(ThemeColors(themeTokens).panelBackground.opacity(theme.panelOpacity), in: Capsule())
-            .glassEffect(.regular, in: Capsule())
+            .redlampGlass(in: Capsule())
             .accessibilityElement(children: .contain)
             .automationIdentifier("filmstrip.status")
         }

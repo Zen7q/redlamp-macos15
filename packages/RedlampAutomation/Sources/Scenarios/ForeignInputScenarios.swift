@@ -15,7 +15,7 @@
             tiers: [.smoke, .full], claims: [],
         ) { app in
             try app.open(app.workingPhoto())
-            let state = { @MainActor (model: EditorModel) in
+            let state: @MainActor @Sendable (EditorModel) -> String = { model in
                 "lights out \(model.lightsOut), panels \(model.expandedPanels.map(\.rawValue).sorted()), "
                     + "option \(model.optionKeyHeld)"
             }

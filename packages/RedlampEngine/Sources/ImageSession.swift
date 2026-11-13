@@ -303,8 +303,11 @@ final class ImageSession: @unchecked Sendable {
         ]
         textures += [hueSatMaps?.cool, hueSatMaps?.warm, gainTableMap?.texture].compactMap(\.self)
         var seen = Set<ObjectIdentifier>()
-        return textures.filter { seen.insert(ObjectIdentifier($0)).inserted }.map(\.allocatedSize).reduce(0, +)
-            + analysis.pixels.withUnsafeBytes(\.count) + (rawSource?.decoded.samples.withUnsafeBytes(\.count) ?? 0)
+        let textureBytes = textures.filter { seen.insert(ObjectIdentifier($0)).inserted }
+            .map(\.allocatedSize).reduce(0, +)
+        let analysisBytes = analysis.pixels.withUnsafeBytes(\.count)
+        let rawBytes = rawSource?.decoded.samples.withUnsafeBytes(\.count) ?? 0
+        return textureBytes + analysisBytes + rawBytes
     }
 
     /// The stops added to Exposure: a DNG's BaselineExposure or, under Redlamp Reproduction, the

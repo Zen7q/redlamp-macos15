@@ -170,7 +170,7 @@ import UniformTypeIdentifiers
                 ProgressView()
                     .controlSize(.large)
                     .padding(18)
-                    .glassEffect(.regular, in: .circle)
+                    .redlampGlass(in: Circle())
             }
 
             if let download = model.download {
@@ -191,7 +191,7 @@ import UniformTypeIdentifiers
                 .font(.callout)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .glassEffect(.regular, in: .capsule)
+                .redlampGlass(in: Capsule())
             }
 
             if model.library.count == 0, model.selection == nil {
@@ -292,7 +292,7 @@ private struct DamagedEditBanner: View {
         .font(.system(size: 12, weight: .medium))
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .glassEffect(.regular, in: .capsule)
+        .redlampGlass(in: Capsule())
     }
 }
 
@@ -304,7 +304,7 @@ private struct StatusPill: View {
             .font(.system(size: 11, weight: .medium))
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .glassEffect(.regular, in: .capsule)
+            .redlampGlass(in: Capsule())
     }
 }
 
@@ -314,60 +314,66 @@ private struct CanvasControls: View {
     @Environment(EditorModel.self) private var model
 
     var body: some View {
+        if #available(macOS 26, *) {
+            GlassEffectContainer(spacing: 8) { controls }
+        } else {
+            controls
+        }
+    }
+
+    private var controls: some View {
         @Bindable var model = model
-        GlassEffectContainer(spacing: 8) {
-            HStack(spacing: 8) {
-                HStack(spacing: 2) {
-                    zoomButton("Fit", .fit)
-                    zoomButton("Fill", .fill)
-                    zoomButton("1:1", .oneToOne)
-                    zoomButton("2:1", .twoToOne)
-                    Text("\(model.canvas.zoomPercent)%")
-                        .font(Theme.captionFont.monospacedDigit())
-                        .foregroundStyle(Theme.secondaryLabel)
-                        .frame(width: 38)
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 5)
-                .glassEffect(.regular, in: .capsule)
-
-                HStack(spacing: 4) {
-                    HStack(spacing: 0) {
-                        iconToggle(model.compareLayout.symbol, isOn: $model.showBefore, help: "Before / After (\\)")
-                        Menu {
-                            CompareLayoutPicker()
-                        } label: {
-                            Image(systemName: "chevron.down")
-                                .font(.system(size: 8, weight: .semibold))
-                                .foregroundStyle(Theme.label)
-                                .frame(width: 12, height: 22)
-                        }
-                        .menuStyle(.button)
-                        .buttonStyle(.plain)
-                        .menuIndicator(.hidden)
-                        .fixedSize()
-                        .help("Before / After Layout (Y)")
-                    }
-                    iconToggle("exclamationmark.triangle", isOn: $model.showClipping, help: "Show Clipping (J)")
-                    iconToggle("camera.aperture", isOn: $model.showRawClipping, help: "Show Sensor Clipping (⌥J)")
-                    iconToggle("square.dashed", isOn: $model.colorAssessment, help: "Color Assessment View (⇧L)")
-                }
-                .padding(.horizontal, 6)
-                .padding(.vertical, 5)
-                .glassEffect(.regular, in: .capsule)
-
-                if let time = model.lastRenderTime {
-                    Text(String(
-                        format: "%.1f ms",
-                        Double(time.components.attoseconds) / 1e15 + Double(time.components.seconds) * 1000,
-                    ))
+        return HStack(spacing: 8) {
+            HStack(spacing: 2) {
+                zoomButton("Fit", .fit)
+                zoomButton("Fill", .fill)
+                zoomButton("1:1", .oneToOne)
+                zoomButton("2:1", .twoToOne)
+                Text("\(model.canvas.zoomPercent)%")
                     .font(Theme.captionFont.monospacedDigit())
                     .foregroundStyle(Theme.secondaryLabel)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .glassEffect(.regular, in: .capsule)
-                    .help("GPU render time of the last frame")
+                    .frame(width: 38)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .redlampGlass(in: Capsule())
+
+            HStack(spacing: 4) {
+                HStack(spacing: 0) {
+                    iconToggle(model.compareLayout.symbol, isOn: $model.showBefore, help: "Before / After (\\)")
+                    Menu {
+                        CompareLayoutPicker()
+                    } label: {
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 8, weight: .semibold))
+                            .foregroundStyle(Theme.label)
+                            .frame(width: 12, height: 22)
+                    }
+                    .menuStyle(.button)
+                    .buttonStyle(.plain)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .help("Before / After Layout (Y)")
                 }
+                iconToggle("exclamationmark.triangle", isOn: $model.showClipping, help: "Show Clipping (J)")
+                iconToggle("camera.aperture", isOn: $model.showRawClipping, help: "Show Sensor Clipping (⌥J)")
+                iconToggle("square.dashed", isOn: $model.colorAssessment, help: "Color Assessment View (⇧L)")
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 5)
+            .redlampGlass(in: Capsule())
+
+            if let time = model.lastRenderTime {
+                Text(String(
+                    format: "%.1f ms",
+                    Double(time.components.attoseconds) / 1e15 + Double(time.components.seconds) * 1000,
+                ))
+                .font(Theme.captionFont.monospacedDigit())
+                .foregroundStyle(Theme.secondaryLabel)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .redlampGlass(in: Capsule())
+                .help("GPU render time of the last frame")
             }
         }
     }
@@ -436,11 +442,19 @@ private struct EmptyStateView: View {
             .multilineTextAlignment(.center)
             .font(.callout)
             .foregroundStyle(Theme.secondaryLabel)
-            Button("Open Folder…", action: onOpen)
-                .buttonStyle(.glassProminent)
+            openButton
                 .controlSize(.large)
                 .keyboardShortcut("o")
         }
         .padding(40)
+    }
+
+    @ViewBuilder
+    private var openButton: some View {
+        if #available(macOS 26, *) {
+            Button("Open Folder…", action: onOpen).buttonStyle(.glassProminent)
+        } else {
+            Button("Open Folder…", action: onOpen).buttonStyle(.borderedProminent)
+        }
     }
 }

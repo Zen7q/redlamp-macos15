@@ -452,7 +452,7 @@ private struct ClosedHint: View {
         .font(.system(size: 12, weight: .medium))
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .glassEffect(.regular, in: .capsule)
+        .redlampGlass(in: Capsule())
         .frame(maxHeight: .infinity, alignment: .top)
         .padding(.top, 16)
         .allowsHitTesting(false)

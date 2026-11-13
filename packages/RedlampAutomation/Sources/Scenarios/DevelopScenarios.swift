@@ -848,7 +848,8 @@
             try app.wait("Fit") { $0.canvas.zoom == .fit }
             // A pinch holds for as far as a notch zooms: eight steps of 5% end 1.37 notches below Fit.
             try app.pinch(.canvas, by: Array(repeating: -0.05, count: 8))
-            let pinched = pow(2, -(8 * 4 * log2(1 / 0.95) - 1) / 4)
+            let pinchNotches = 8 * 4 * log2(1.0 / 0.95)
+            let pinched = pow(2.0, -(pinchNotches - 1) / 4)
             try app.wait("a pinch past the hold to zoom out below Fit", until: settles(at: pinched))
             try app.pinch(.canvas, by: Array(repeating: 0.1, count: 5))
             try app.wait("pinching in to pass Fit") { $0.canvas.isZoomedIn }

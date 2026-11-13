@@ -29,7 +29,7 @@ struct SaveErrorBanner: View {
             .font(.system(size: 12, weight: .medium))
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .glassEffect(.regular, in: .capsule)
+            .redlampGlass(in: Capsule())
             .accessibilityElement(children: .contain)
             .automationIdentifier("saving.banner")
         }

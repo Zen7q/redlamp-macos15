@@ -233,14 +233,18 @@ struct FloatingPane: ViewModifier {
     let opacity: Double
     @Environment(\.themeTokens) private var themeTokens
 
-    private var shape: ConcentricRectangle {
-        ConcentricRectangle(corners: .concentric(minimum: .fixed(18)), isUniform: true)
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) {
+            pane(content, in: ConcentricRectangle(corners: .concentric(minimum: .fixed(18)), isUniform: true))
+        } else {
+            pane(content, in: RoundedRectangle(cornerRadius: 18))
+        }
     }
 
-    func body(content: Content) -> some View {
+    private func pane(_ content: Content, in shape: some Shape) -> some View {
         content
             .clipShape(shape)
             .background(ThemeColors(themeTokens).panelBackground.opacity(opacity), in: shape)
-            .glassEffect(.regular, in: shape)
+            .redlampGlass(in: shape)
     }
 }

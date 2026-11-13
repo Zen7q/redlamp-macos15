@@ -126,12 +126,15 @@ public final class EditorWindowController: NSWindowController, NSToolbarDelegate
                 root.showsOverlays = model.showShortcuts || model.commandPalette != nil
             },
             Tracker { [weak self] in
-                self?.feedbackItem?.badge = Self.feedbackBadge
+                if #available(macOS 26, *) {
+                    self?.feedbackItem?.badge = Self.feedbackBadge
+                }
             },
             // A batch export's photos still to write, seen with the filmstrip hidden too.
             Tracker { [weak self] in
-                guard let self else { return }
-                exportItem?.badge = model.batchExport.progress.map { .count($0.total - $0.done) }
+                if #available(macOS 26, *), let self {
+                    exportItem?.badge = model.batchExport.progress.map { .count($0.total - $0.done) }
+                }
             },
         ]
     }
@@ -193,7 +196,9 @@ public final class EditorWindowController: NSWindowController, NSToolbarDelegate
                 identifier, "Feedback", "exclamationmark.bubble", help: "Report a Bug or Send Feedback",
                 action: #selector(sendFeedback),
             )
-            item.badge = Self.feedbackBadge
+            if #available(macOS 26, *) {
+                item.badge = Self.feedbackBadge
+            }
             feedbackItem = item
             return item
         default:
@@ -239,6 +244,7 @@ public final class EditorWindowController: NSWindowController, NSToolbarDelegate
     }
 
     /// Reports with a reply or a change of state since they were seen, and reports waiting to be sent.
+    @available(macOS 26, *)
     private static var feedbackBadge: NSItemBadge? {
         let count = FeedbackHistory.shared.newsCount + FeedbackHistory.shared.queued.count
         return count > 0 ? .count(count) : nil

@@ -43,7 +43,7 @@ struct CompareOverlay: View {
                         .font(.system(size: 11, weight: .medium))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .glassEffect(.regular, in: .capsule)
+                        .redlampGlass(in: Capsule())
                         .padding(12)
                 }
                 .position(x: frame.midX, y: frame.midY)
@@ -78,7 +78,7 @@ private struct SplitHandle: View {
             Image(systemName: "arrow.up.left.and.arrow.down.right")
                 .font(.system(size: 10, weight: .semibold))
                 .frame(width: Self.knobSize, height: Self.knobSize)
-                .glassEffect(.regular, in: .circle)
+                .redlampGlass(in: Circle())
                 .position(knob)
         }
         .contentShape(hitArea)

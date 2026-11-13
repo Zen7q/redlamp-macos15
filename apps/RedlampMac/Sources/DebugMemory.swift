@@ -312,13 +312,18 @@
 
         /// A tag's name, as `vmmap` shows it.
         static func name(ofTag tag: UInt32) -> String {
+            #if compiler(>=6.3)
+                if Int32(tag) == VM_MEMORY_VM_RECLAIM {
+                    return "VM reclaim"
+                }
+            #endif
             let names: [Int32: String] = [
                 VM_MEMORY_MALLOC: "MALLOC", VM_MEMORY_MALLOC_SMALL: "MALLOC_SMALL",
                 VM_MEMORY_MALLOC_LARGE: "MALLOC_LARGE", VM_MEMORY_MALLOC_HUGE: "MALLOC_HUGE",
                 VM_MEMORY_MALLOC_TINY: "MALLOC_TINY", VM_MEMORY_MALLOC_LARGE_REUSABLE: "MALLOC_LARGE_REUSABLE",
                 VM_MEMORY_MALLOC_LARGE_REUSED: "MALLOC_LARGE_REUSED", VM_MEMORY_MALLOC_NANO: "MALLOC_NANO",
                 VM_MEMORY_MALLOC_MEDIUM: "MALLOC_MEDIUM", VM_MEMORY_MALLOC_PROB_GUARD: "MALLOC_PROB_GUARD",
-                VM_MEMORY_MACH_MSG: "Mach message", VM_MEMORY_IOKIT: "IOKit", VM_MEMORY_VM_RECLAIM: "VM reclaim",
+                VM_MEMORY_MACH_MSG: "Mach message", VM_MEMORY_IOKIT: "IOKit",
                 VM_MEMORY_STACK: "Stack", VM_MEMORY_GUARD: "Guard", VM_MEMORY_SHARED_PMAP: "Shared pmap",
                 VM_MEMORY_DYLIB: "Dylib", VM_MEMORY_OBJC_DISPATCHERS: "ObjC dispatchers",
                 VM_MEMORY_UNSHARED_PMAP: "Unshared pmap", VM_MEMORY_APPKIT: "AppKit",

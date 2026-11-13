@@ -47,9 +47,11 @@ public actor ModelStore {
 
     static func packIsLocal(_ id: String) -> Bool {
         guard usesAssetPacks else { return false }
-        if #available(macOS 26.4, iOS 26.4, *) {
-            return AssetPackManager.shared.assetPackIsAvailableLocally(withID: id)
-        }
+        #if compiler(>=6.3)
+            if #available(macOS 26.4, iOS 26.4, *) {
+                return AssetPackManager.shared.assetPackIsAvailableLocally(withID: id)
+            }
+        #endif
         return false
     }
 
@@ -60,7 +62,7 @@ public actor ModelStore {
 
     /// The directory holding a model version's files, once they're all there.
     public func location(of manifest: ModelManifest) -> URL? {
-        if Self.packIsLocal(manifest.assetPack), let first = manifest.files.first,
+        if #available(macOS 26, iOS 26, *), Self.packIsLocal(manifest.assetPack), let first = manifest.files.first,
            let url = try? AssetPackManager.shared.url(for: FilePath(first.path)) {
             return Self.root(of: url, relativePath: first.path)
         }
@@ -99,7 +101,8 @@ public actor ModelStore {
         }
         progress[manifest.id] = 0
         defer { progress[manifest.id] = nil }
-        if Self.usesAssetPacks, let pack = try? await AssetPackManager.shared.assetPack(withID: manifest.assetPack) {
+        if #available(macOS 26, iOS 26, *), Self.usesAssetPacks,
+           let pack = try? await AssetPackManager.shared.assetPack(withID: manifest.assetPack) {
             try await AssetPackManager.shared.ensureLocalAvailability(of: pack)
             if let ready = location(of: manifest) {
                 return ready
@@ -109,7 +112,7 @@ public actor ModelStore {
     }
 
     public func remove(_ manifest: ModelManifest) async throws {
-        if Self.packIsLocal(manifest.assetPack) {
+        if #available(macOS 26, iOS 26, *), Self.packIsLocal(manifest.assetPack) {
             try await AssetPackManager.shared.remove(assetPackWithID: manifest.assetPack)
         }
         for directory in [directory(for: manifest), staging(for: manifest)]

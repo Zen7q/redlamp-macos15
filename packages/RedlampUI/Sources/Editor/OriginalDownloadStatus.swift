@@ -38,7 +38,7 @@ struct OriginalDownloadStatus: View {
         .font(.callout)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .glassEffect(.regular, in: .capsule)
+        .redlampGlass(in: Capsule())
         .accessibilityElement(children: .combine)
     }
 }

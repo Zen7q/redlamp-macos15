@@ -64,8 +64,8 @@ final class SmartCollectionSheet: NSObject, NSTextFieldDelegate {
         inside.button.setAccessibilityIdentifier("smart.inside")
         match.addItems(withTitles: Self.matches.map(\.1))
         match.setAccessibilityIdentifier("smart.match")
-        match.onAction { [weak self] popUp in
-            guard let self else { return }
+        match.onAction { [weak self] sender in
+            guard let self, let popUp = sender as? NSPopUpButton else { return }
             rules.match = Self.matches[max(popUp.indexOfSelectedItem, 0)].0
             rulesChanged()
         }
@@ -136,8 +136,9 @@ final class SmartCollectionSheet: NSObject, NSTextFieldDelegate {
         field.addItems(withTitles: SmartRules.fields.map(SmartRules.title(of:)))
         field.selectItem(at: SmartRules.fields.firstIndex(of: rule.field) ?? 0)
         field.setAccessibilityIdentifier(identifier + ".field")
-        field.onAction { [weak self] popUp in
-            guard let self, SmartRules.fields.indices.contains(popUp.indexOfSelectedItem) else { return }
+        field.onAction { [weak self] sender in
+            guard let self, let popUp = sender as? NSPopUpButton,
+                  SmartRules.fields.indices.contains(popUp.indexOfSelectedItem) else { return }
             rules.setField(SmartRules.fields[popUp.indexOfSelectedItem], at: path)
             showRules()
             rulesChanged()
@@ -147,8 +148,8 @@ final class SmartCollectionSheet: NSObject, NSTextFieldDelegate {
         comparison.addItems(withTitles: offered.map(\.title))
         comparison.selectItem(at: offered.firstIndex(of: rule.comparison) ?? 0)
         comparison.setAccessibilityIdentifier(identifier + ".comparison")
-        comparison.onAction { [weak self] popUp in
-            guard let self, offered.indices.contains(popUp.indexOfSelectedItem),
+        comparison.onAction { [weak self] sender in
+            guard let self, let popUp = sender as? NSPopUpButton, offered.indices.contains(popUp.indexOfSelectedItem),
                   case var .rule(rule)? = rules[path] else { return }
             rule.comparison = offered[popUp.indexOfSelectedItem]
             rules[path] = .rule(rule)
@@ -170,8 +171,8 @@ final class SmartCollectionSheet: NSObject, NSTextFieldDelegate {
         match.addItems(withTitles: Self.matches.map(\.1))
         match.selectItem(at: Self.matches.firstIndex { $0.0 == group.match } ?? 0)
         match.setAccessibilityIdentifier(identifier + ".match")
-        match.onAction { [weak self] popUp in
-            guard let self, case var .group(group)? = rules[path] else { return }
+        match.onAction { [weak self] sender in
+            guard let self, let popUp = sender as? NSPopUpButton, case var .group(group)? = rules[path] else { return }
             group.match = Self.matches[max(popUp.indexOfSelectedItem, 0)].0
             rules[path] = .group(group)
             rulesChanged()

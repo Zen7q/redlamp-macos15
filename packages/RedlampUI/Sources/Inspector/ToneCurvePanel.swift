@@ -440,7 +440,8 @@ struct SplitHandles: View {
                                     dragging = parameter
                                     model.beginEdit(parameter)
                                 }
-                                model.setValue(parameter, gesture.location.x / geometry.size.width * 100)
+                                let fraction = gesture.location.x / geometry.size.width
+                                model.setValue(parameter, Double(fraction) * 100)
                             }
                             .onEnded { _ in
                                 dragging = nil

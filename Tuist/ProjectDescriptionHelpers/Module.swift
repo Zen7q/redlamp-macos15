@@ -100,7 +100,7 @@ public enum Module: String, CaseIterable {
 
 // MARK: - Shared constants
 
-public let redlampMacOSVersion = "26.0"
+public let redlampMacOSVersion = "15.0"
 public let redlampIOSVersion = "26.0"
 public let redlampBundlePrefix = "app.redlamp"
 public let redlampDevelopmentTeam = "3JP75Z3F98"

@@ -81,8 +81,16 @@
         /// The IPTC keywords and caption as a Photoshop image resource (0x0404), as an APP13 segment
         /// carries them.
         private static func photoshop(_ iim: [UInt8]) -> [UInt8] {
-            Array("Photoshop 3.0\0".utf8) + Array("8BIM".utf8) + bigEndian(UInt16(0x0404)) + [0, 0]
-                + bigEndian(UInt32(iim.count)) + iim + (iim.count % 2 == 1 ? [0] : [])
+            var bytes = Array("Photoshop 3.0\0".utf8)
+            bytes += Array("8BIM".utf8)
+            bytes += bigEndian(UInt16(0x0404))
+            bytes += [0, 0]
+            bytes += bigEndian(UInt32(iim.count))
+            bytes += iim
+            if iim.count % 2 == 1 {
+                bytes.append(0)
+            }
+            return bytes
         }
 
         /// IPTC-IIM datasets: UTF-8, then the keywords (2:25) and the caption (2:120).
@@ -279,8 +287,9 @@
         /// IFD 0 with `main`'s entries and a pointer to each subdirectory, then the subdirectories,
         /// then every value too long to sit in its entry.
         static func encode(_ main: [Entry], _ subdirectories: [(pointer: UInt16, entries: [Entry])]) -> [UInt8] {
-            var directories = [main + subdirectories.map { (tag: $0.pointer, value: Value.long(0)) }]
-                + subdirectories.map(\.entries)
+            let pointers: [Entry] = subdirectories.map { (tag: $0.pointer, value: .long(0)) }
+            var directories: [[Entry]] = [main + pointers]
+            directories += subdirectories.map(\.entries)
             var offsets: [Int] = []
             var end = 8
             for directory in directories {
