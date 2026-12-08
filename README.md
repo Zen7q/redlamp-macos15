@@ -44,6 +44,8 @@ The 29 targeted import, deletion and export-dialog tests pass. The complete upst
 
 The macOS 15 DMG contains an optimized, ad-hoc-signed Release build. It is not signed with an Apple Developer ID or notarized by Apple, so macOS may display a security warning. It does not use the upstream automatic-update feed.
 
+After generating the workspace and preparing the dependencies as described below, build the app, bundled command-line tool and checked DMG with `bash scripts/build-macos15-dmg.sh`. The output is written to `build/macos15-release`. An optional first argument chooses another output directory.
+
 ---
 
 Redlamp is built from scratch in Swift and Metal for Apple Silicon. It focuses on one thing, *developing* photos, and aims to do it faster and more natively than anything else on the platform.
