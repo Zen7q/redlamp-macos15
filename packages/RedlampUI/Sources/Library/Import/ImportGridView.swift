@@ -21,6 +21,7 @@ final class ImportGridViewController: NSViewController, NSCollectionViewDataSour
     private let sourceName = NSTextField(labelWithString: "")
     private let sourceDetail = NSTextField(labelWithString: "")
     let groupBy = NSPopUpButton()
+    let selectAll = NSButton(checkboxWithTitle: "Select All", target: nil, action: nil)
     /// The groups and the photos' order the collection view was last given, which its index paths are in: the model
     /// has its new ones before it says so.
     private var shownGroups: [ImportGroup] = []
@@ -84,9 +85,13 @@ final class ImportGridViewController: NSViewController, NSCollectionViewDataSour
         groupBy.action = #selector(groupingChosen)
         groupBy.setAccessibilityIdentifier("import.group-by")
         let groupByLabel = NSTextField(labelWithString: "Group By:")
+        selectAll.target = self
+        selectAll.action = #selector(selectAllToggled)
+        selectAll.allowsMixedState = true
+        selectAll.setAccessibilityIdentifier("import.select-all")
         let spacer = NSView()
         spacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let bar = NSStackView(views: [sourceName, sourceDetail, spacer, groupByLabel, groupBy])
+        let bar = NSStackView(views: [sourceName, sourceDetail, spacer, selectAll, groupByLabel, groupBy])
         bar.orientation = .horizontal
         bar.alignment = .centerY
         bar.spacing = 8
@@ -126,6 +131,7 @@ final class ImportGridViewController: NSViewController, NSCollectionViewDataSour
     // MARK: - The model
 
     func modelChanged(_ change: ImportWindowModel.Change) {
+        updateSelectAll()
         if change == .sources || change == .status {
             showSource()
         }
@@ -150,6 +156,7 @@ final class ImportGridViewController: NSViewController, NSCollectionViewDataSour
 
     /// The bar over the photos: the source shown, its count, and Group By as it groups them.
     private func showSource() {
+        updateSelectAll()
         let source = model.shown.flatMap(model.source)
         let name = source?.source.name ?? "No Source"
         if sourceName.stringValue != name {
@@ -171,6 +178,18 @@ final class ImportGridViewController: NSViewController, NSCollectionViewDataSour
               let grouping = ImportGrouping(rawValue: raw)
         else { return }
         model.setGrouping(grouping)
+    }
+
+    private func updateSelectAll() {
+        let photos = model.photos.filter { !model.isLeftOut($0) }
+        let chosen = photos.count { $0.choices.isChosen }
+        selectAll.state = chosen == 0 ? .off : chosen == photos.count ? .on : .mixed
+        selectAll.isEnabled = !photos.isEmpty && !model.isBusy
+    }
+
+    @objc private func selectAllToggled() {
+        let photos = model.photos.filter { !model.isLeftOut($0) }
+        model.choose(photos.map(\.id), !photos.allSatisfy(\.choices.isChosen))
     }
 
     /// The photos selected, in the grid's order.

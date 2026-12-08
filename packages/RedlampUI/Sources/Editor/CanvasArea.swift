@@ -336,6 +336,7 @@ private struct CanvasControls: View {
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
+            .fixedSize()
             .redlampGlass(in: Capsule())
 
             HStack(spacing: 4) {
@@ -376,6 +377,7 @@ private struct CanvasControls: View {
                 .help("GPU render time of the last frame")
             }
         }
+        .fixedSize()
     }
 
     private func zoomButton(_ title: String, _ zoom: CanvasController.Zoom) -> some View {

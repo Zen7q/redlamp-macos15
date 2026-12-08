@@ -6,7 +6,11 @@ import RedlampEngineAPI
 public enum ExportDestination {
     /// The folder `settings` export `source` to.
     public static func folder(for source: URL, settings: ExportSettings) -> URL {
-        settings.destinationFolder ?? source.deletingLastPathComponent()
+        let parent = settings.destinationFolder ?? source.deletingLastPathComponent()
+        guard settings.usesSubfolder, settings.subfolderProblem == nil else { return parent }
+        return parent.appendingPathComponent(
+            settings.subfolderName.trimmingCharacters(in: .whitespacesAndNewlines), isDirectory: true,
+        )
     }
 
     /// The file `base` names in the folder `settings` export `source` to, with the format's

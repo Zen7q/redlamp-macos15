@@ -422,6 +422,32 @@ struct ExportSizingTests {
 struct ExportSettingsTests {
     private let source = URL(fileURLWithPath: "/Photos/IMG_1234.NEF")
 
+    @Test func `export creates its named subfolder and writes photos inside it`() throws {
+        let (folder, cleanup) = try ExportWriterTests.temporaryFolder()
+        defer { cleanup() }
+        var settings = ExportSettings()
+        settings.destinationFolder = folder
+        settings.usesSubfolder = true
+        settings.subfolderName = "Delivery"
+        let target = ExportDestination.named("photo", for: source, settings: settings)
+        #expect(target.deletingLastPathComponent().lastPathComponent == "Delivery")
+        #expect(!FileManager.default.fileExists(atPath: target.deletingLastPathComponent().path))
+        try ImageExporter.write(
+            ExportWriterTests.image(width: 64, height: 48), to: target,
+            settings: settings, reading: ImageIOFiles(),
+        )
+        #expect(FileManager.default.fileExists(atPath: target.path))
+        #expect(try JSONDecoder().decode(ExportSettings.self, from: JSONEncoder().encode(settings)) == settings)
+    }
+
+    @Test(arguments: ["", " ", ".", "..", "../Elsewhere", "/tmp", "a:b"])
+    func `subfolder names cannot escape the destination`(_ name: String) {
+        var settings = ExportSettings()
+        settings.usesSubfolder = true
+        settings.subfolderName = name
+        #expect(settings.subfolderProblem != nil)
+    }
+
     @Test func `a name goes in the folder the settings choose, with the format's extension`() {
         var settings = ExportSettings()
         #expect(ExportDestination.url("IMG_1234-redlamp", for: source, settings: settings, reading: ImageIOFiles())

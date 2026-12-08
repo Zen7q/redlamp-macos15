@@ -202,11 +202,23 @@ public struct ExportSettings: Sendable, Hashable {
     public var metadata: ExportMetadataPolicy = .all
     /// nil exports next to the original.
     public var destinationFolder: URL?
+    public var usesSubfolder = false
+    public var subfolderName = "Export"
     public var naming = ExportNaming()
     public var existingFiles: ExistingFilePolicy = .ask
     public var revealInFinder = true
 
     public init() {}
+
+    public var subfolderProblem: String? {
+        guard usesSubfolder else { return nil }
+        let name = subfolderName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name != ".", name != "..",
+              !name.contains("/"), !name.contains(":"), !name.contains("\0") else {
+            return "Enter a folder name without / or :."
+        }
+        return nil
+    }
 
     /// Changes the format, keeping the bit depth if the new format can hold it.
     public mutating func setFormat(_ format: ExportFormat) {
@@ -255,7 +267,7 @@ public struct ExportSettings: Sendable, Hashable {
 extension ExportSettings: Codable {
     private enum CodingKeys: String, CodingKey {
         case format, quality, limitsFileSize, fileSizeLimitKB, tiffCompression, bitDepth, colorSpace, sizing
-        case border, metadata, destinationFolder, naming, existingFiles, revealInFinder
+        case border, metadata, destinationFolder, usesSubfolder, subfolderName, naming, existingFiles, revealInFinder
     }
 
     /// Missing or unreadable keys (from older or newer versions) take their defaults, so saved
@@ -277,6 +289,8 @@ extension ExportSettings: Codable {
         border = value(.border, defaults.border)
         metadata = value(.metadata, defaults.metadata)
         destinationFolder = value(.destinationFolder, defaults.destinationFolder)
+        usesSubfolder = value(.usesSubfolder, defaults.usesSubfolder)
+        subfolderName = value(.subfolderName, defaults.subfolderName)
         naming = value(.naming, defaults.naming)
         existingFiles = value(.existingFiles, defaults.existingFiles)
         revealInFinder = value(.revealInFinder, defaults.revealInFinder)

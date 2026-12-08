@@ -311,10 +311,21 @@ extension LibraryIndex {
     /// index built again with the trigram tokenizer's `remove_diacritics 1`, and every photo's text
     /// written again from the view folded as the writer now folds it (`redlamp_text`), in one
     /// statement as version 2's was.
+    /// macOS 15's SQLite has trigram search but not its diacritic option. The writer folds text on both.
+    static let textTokenizer: String = {
+        do {
+            let probe = try SQLiteDatabase(path: ":memory:")
+            try probe.execute("CREATE VIRTUAL TABLE probe USING fts5(text, tokenize='trigram remove_diacritics 1')")
+            return "trigram remove_diacritics 1"
+        } catch {
+            return "trigram"
+        }
+    }()
+
     static let schemaVersion7 = """
     DROP TABLE photo_text;
     CREATE VIRTUAL TABLE photo_text USING fts5(name, keywords, title, caption,
-      content='', contentless_delete=1, tokenize='trigram remove_diacritics 1');  -- rowid is photos.id
+      content='', contentless_delete=1, tokenize='\(textTokenizer)');  -- rowid is photos.id
 
     INSERT INTO photo_text (rowid, name, keywords, title, caption)
       SELECT id, redlamp_text(name), redlamp_text(keywords), redlamp_text(title), redlamp_text(caption)

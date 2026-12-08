@@ -116,7 +116,7 @@ struct IndexTextMigrationTests {
             )
         }
         #expect(version == LibraryIndex.migrations.count && version >= 7)
-        #expect(tokenizer?.contains("tokenize='trigram remove_diacritics 1'") == true)
+        #expect(tokenizer?.contains("tokenize='\(LibraryIndex.textTokenizer)'") == true)
 
         let after = try await index.read { reader in
             try Set(searches.keys).sorted()

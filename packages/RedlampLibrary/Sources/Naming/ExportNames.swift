@@ -72,8 +72,9 @@ public struct ExportNames: Sendable {
         let template = try NamingTemplate(parsing: settings.naming.template)
         var context = context
         context.texts = settings.naming.texts
-        let destination = settings.destinationFolder?.path
-        let job = NamingJob(photos.map { NamingPhoto($0.fields, destination: destination) }, pairing: false)
+        let job = NamingJob(photos.map {
+            NamingPhoto($0.fields, destination: ExportDestination.folder(for: $0.url, settings: settings).path)
+        }, pairing: false)
         let batch = job.names(
             template, options: NamingOptions(sequenceStart: settings.naming.sequenceStart), context: context,
             counters: counters,

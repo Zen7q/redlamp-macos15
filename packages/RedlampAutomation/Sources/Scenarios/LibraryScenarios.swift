@@ -431,8 +431,53 @@
     enum ExportScenarios {
         static let all: [Scenario] = [
             formats, sizes, metadata, previous, shortWindow, chooseFolder, clickAfterMenu, jpegXL, batch, fromLibrary,
-            border,
+            border, subfolder,
         ]
+
+        static let subfolder = Scenario(
+            "export.subfolder",
+            "Put in Subfolder creates a named folder inside the destination and exports the photo there",
+            claims: [.feature("export.dialog")],
+            needsFocus: true,
+        ) { app in
+            try app.openWorking()
+            guard let host = app.host else { throw ScenarioSkip("needs the app's export settings") }
+            let previous = try app.main { _ in host.exports.initialSettings }
+            let folder = app.runDirectory.appending(path: "subfolder-\(UUID().uuidString)", directoryHint: .isDirectory)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            defer {
+                try? app.main { _ in host.exports.recordExport(previous, presetID: nil) }
+                try? FileManager.default.removeItem(at: folder)
+            }
+            var settings = ExportSettings()
+            settings.destinationFolder = folder
+            settings.revealInFinder = false
+            settings.sizing = ExportSizing(mode: .longEdge)
+            settings.sizing.longEdge = 640
+            let prepared = settings
+            try app.main { _ in host.exports.recordExport(prepared, presetID: nil) }
+            try app.choose(Menus.title(of: .export))
+            try app.waitForSheet("the Export dialog")
+            try app.clickInSheet("export.use-subfolder")
+            try app.wait("the subfolder name field") { _ in
+                guard let content = Views.editorWindow?.attachedSheet?.contentView else { return false }
+                return Views.all(NSView.self, in: content).contains {
+                    $0.accessibilityIdentifier() == "export.subfolder-name"
+                }
+            }
+            try app.clickInSheet("export.subfolder-name")
+            try app.selectSheetField()
+            try app.typeInAttachedSheet("Delivery")
+            try app.expect(try app.pressInSheet(KeyCombo(.character("\r"))), "Export didn't take Return")
+            try app.waitForNoSheet("the Export dialog")
+            let destination = folder.appending(path: "Delivery", directoryHint: .isDirectory)
+            try app.wait("the export in its subfolder", timeout: 120) { model in
+                model.batchExport.progress == nil
+                    && ((try? FileManager.default.contentsOfDirectory(atPath: destination.path)) ?? [])
+                    .contains { $0.hasSuffix(".jpg") }
+            }
+            app.covered(.feature("export.dialog"), via: .mouse)
+        }
 
         /// EDT-35 (#473): a Borders recipe on every photo exported, its long edge the file's; None
         /// leaves the photo's own border out.

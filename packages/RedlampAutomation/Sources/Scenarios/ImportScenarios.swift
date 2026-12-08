@@ -16,6 +16,7 @@
             "A card's photos show in the import window in moments, the newest first, each under its header, and "
                 + "Group By shows them ungrouped and in moments again",
             claims: [.feature("library.import")],
+            needsFocus: true,
         ) { app in
             try app.openWorking()
             let card = try ImportCardScratch(app)
@@ -50,6 +51,45 @@
             try app.expect(
                 try app.inImportWindow { window in window.groups.flatMap(\.photos) } == order, "the same order",
             )
+            try app.inImportWindow {
+                $0.prepare(destination: card.destination, backup: card.backup, folders: "Imported", names: "{name}")
+            }
+            try app.inImportWindow { window in
+                guard let content = window.window?.contentView,
+                      let control = Views.all(NSButton.self, in: content).first(where: {
+                          $0.accessibilityIdentifier() == "import.delete-after"
+                      })
+                else { throw ScenarioFailure("No card cleanup checkbox") }
+                control.scrollToVisible(control.bounds)
+            }
+            try app.clickInImportWindow("import.delete-after")
+            try app.wait("the card deletion confirmation") { _ in
+                ImportWindowController.current?.window?.attachedSheet != nil
+            }
+            try app.main { _ in
+                guard let sheet = ImportWindowController.current?.window?.attachedSheet,
+                      let content = sheet.contentView,
+                      let enable = Views.all(NSButton.self, in: content).first(where: {
+                          $0.title == "Enable Deletion"
+                      }) else { throw ScenarioFailure("Card deletion didn't ask for confirmation") }
+                enable.performClick(nil)
+            }
+            try app.clickInImportWindow("import.import")
+            try app.wait("the card imported and cleaned up", timeout: 180) { _ in
+                ImportWindowController.current?.isFinished == true
+            }
+            for name in card.originals.keys {
+                try app.expect(
+                    !FileManager.default.fileExists(atPath: card.root.appending(path: "DCIM/100CANON/" + name).path),
+                    "\(name) stayed on the card",
+                )
+                for destination in [card.destination, card.backup] {
+                    try app.expect(
+                        FileManager.default.fileExists(atPath: destination.appending(path: "Imported/" + name).path),
+                        "\(name) wasn't copied to \(destination.lastPathComponent)",
+                    )
+                }
+            }
             app.covered(.feature("library.import"), via: .mouse)
         }
 
@@ -92,6 +132,16 @@
             try app.wait("the folder browsed", timeout: 60) { _ in
                 ImportWindowController.current.map { $0.isBrowsed && $0.photoCount == 3 } == true
             }
+            try app.clickInImportWindow("import.select-all")
+            try app.expect(
+                try app.inImportWindow { $0.summary.hasPrefix("0 photos chosen") },
+                "Select All didn't clear the choices",
+            )
+            try app.clickInImportWindow("import.select-all")
+            try app.expect(
+                try app.inImportWindow { $0.summary.hasPrefix("3 photos chosen") },
+                "Select All didn't choose every photo",
+            )
 
             // The newest two photos selected, then Library's keys typed in the grid.
             try app.inImportWindow { $0.select([0, 1]) }

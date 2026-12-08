@@ -29,6 +29,16 @@ struct ExportLocationSection: View {
                 Text("Choose…").tag(Choice.choose)
             }
             .automationIdentifier("export.destination")
+            Toggle("Put in Subfolder", isOn: $settings.usesSubfolder)
+                .toggleStyle(.checkbox)
+                .automationIdentifier("export.use-subfolder")
+            if settings.usesSubfolder {
+                TextField("Subfolder name", text: $settings.subfolderName)
+                    .automationIdentifier("export.subfolder-name")
+                Text("Created automatically inside the export destination.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             LabeledContent("File name") {
                 ExportNamingField(store: namingPresets, naming: $settings.naming, problem: plan.problem)
             }

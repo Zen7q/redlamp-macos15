@@ -14,6 +14,125 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct ImportWindowTests {
+    @Test func `card deletion stays off until its warning is confirmed`() async throws {
+        let fixture = try await ImportWindowFixture.make()
+        defer { fixture.remove() }
+        let model = fixture.model()
+        let controller = ImportDestinationViewController(model: model)
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 400, height: 600),
+            styleMask: [.titled], backing: .buffered, defer: false,
+        )
+        window.contentViewController = controller
+        defer {
+            window.contentViewController = nil
+            model.close()
+        }
+        controller.deletes.performClick(nil)
+        #expect(!model.deletesAfterImport && controller.deletes.state == .off)
+        let sheet = try #require(window.attachedSheet)
+        func buttons(_ view: NSView) -> [NSButton] {
+            ((view as? NSButton).map { [$0] } ?? []) + view.subviews.flatMap(buttons)
+        }
+        let content = try #require(sheet.contentView)
+        let enable = try #require(buttons(content).first { $0.title == "Enable Deletion" })
+        enable.performClick(nil)
+        try await waitUntil("card deletion enabled") { model.deletesAfterImport }
+        #expect(controller.deletes.state == .on)
+        controller.deletes.performClick(nil)
+        #expect(!model.deletesAfterImport)
+    }
+
+    @Test func `Select All clears import choices and individual photos can be chosen again`() async throws {
+        let fixture = try await ImportWindowFixture.make()
+        defer { fixture.remove() }
+        let model = fixture.model()
+        try await model.addFolder(fixture.folder("Card", count: 3))
+        await model.browsed()
+        let grid = ImportGridViewController(model: model, thumbnails: nil)
+        _ = grid.view
+        model.onChange = { grid.modelChanged($0) }
+        #expect(grid.selectAll.state == .on)
+        grid.selectAll.performClick(nil)
+        #expect(model.chosen.photos == 0 && grid.selectAll.state == .off)
+        try model.choose([#require(model.photos.first?.id)], true)
+        #expect(model.chosen.photos == 1 && grid.selectAll.state == .mixed)
+        grid.selectAll.performClick(nil)
+        #expect(model.chosen.photos == 3 && grid.selectAll.state == .on)
+        model.close()
+    }
+
+    @Test func `card cleanup deletes only chosen verified photos and is off in a new window`() async throws {
+        let fixture = try await ImportWindowFixture.make()
+        defer { fixture.remove() }
+        let card = try fixture.cardSource(fixture.card("CARD", count: 3))
+        let model = fixture.model()
+        #expect(!model.deletesAfterImport)
+        model.add(card)
+        model.show(card.id)
+        await model.browsed()
+        fixture.settle(model)
+        let left = try #require(model.photos.first)
+        model.choose([left.id], false)
+        model.deletesAfterImport = true
+        model.startImport()
+        await model.imported()
+        #expect(model.outcome?.verified == 2 && model.failure == nil)
+        #expect(ImportWindowFixture.files(in: card.photosFolder) == ["100CANON/" + left.primary.name])
+        #expect(!fixture.model().deletesAfterImport)
+        model.close()
+    }
+
+    @Test func `card cleanup refuses a copy changed after import`() async throws {
+        let fixture = try await ImportWindowFixture.make()
+        defer { fixture.remove() }
+        let card = try fixture.cardSource(fixture.card("CARD", count: 1))
+        let model = fixture.model()
+        model.add(card)
+        await model.browsed()
+        fixture.settle(model)
+        model.startImport()
+        await model.imported()
+        let plan = try #require(model.plan)
+        let outcome = try #require(model.outcome)
+        let copy = try #require(plan.items.first?.photos.first)
+        let backup = try #require(plan.targets(of: copy).last)
+        try Data("changed".utf8).write(to: backup)
+        #expect(await model.deleteImportedCardPhotos(outcome, plan: plan) != nil)
+        #expect(FileManager.default.fileExists(atPath: copy.source))
+        model.close()
+    }
+
+    @Test func `cleanup never deletes from a folder import or an interrupted import`() async throws {
+        let fixture = try await ImportWindowFixture.make()
+        defer { fixture.remove() }
+        let folder = try fixture.folder("Folder", count: 1)
+        let model = fixture.model()
+        try await model.addFolder(folder)
+        await model.browsed()
+        fixture.settle(model)
+        model.deletesAfterImport = true
+        model.startImport()
+        await model.imported()
+        #expect(model.outcome?.verified == 1 && model.failure == nil)
+        #expect(ImportWindowFixture.files(in: folder) == [ImportWindowFixture.name(0)])
+        model.close()
+
+        let card = try fixture.cardSource(fixture.card("CARD", count: 1, from: 10))
+        let next = fixture.model()
+        next.add(card)
+        await next.browsed()
+        fixture.settle(next)
+        next.startImport()
+        await next.imported()
+        let plan = try #require(next.plan)
+        var outcome = try #require(next.outcome)
+        outcome.state = .stopped
+        #expect(await next.deleteImportedCardPhotos(outcome, plan: plan) == nil)
+        #expect(ImportWindowFixture.files(in: card.photosFolder) == ["100CANON/" + ImportWindowFixture.name(10)])
+        next.close()
+    }
+
     @Test func `a folder's photos are listed, those the library has counted apart and left out`() async throws {
         let fixture = try await ImportWindowFixture.make()
         defer { fixture.remove() }

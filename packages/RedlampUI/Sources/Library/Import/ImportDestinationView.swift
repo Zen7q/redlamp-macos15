@@ -42,6 +42,7 @@ final class ImportDestinationViewController: NSViewController, NSTextFieldDelega
     private let presets = NSPopUpButton()
     private let presetNote = ImportDestinationViewController.note("")
     private let ejects = NSButton(checkboxWithTitle: "Eject cards after importing", target: nil, action: nil)
+    let deletes = NSButton(checkboxWithTitle: "Delete photos from card after importing", target: nil, action: nil)
     private let destinations = NSTextField(wrappingLabelWithString: "")
     /// The backup's folder and its Choose…, shown while there's a backup.
     private var backupRow: NSView?
@@ -106,6 +107,9 @@ final class ImportDestinationViewController: NSViewController, NSTextFieldDelega
         ejects.target = self
         ejects.action = #selector(ejectsToggled)
         ejects.setAccessibilityIdentifier("import.eject-after")
+        deletes.target = self
+        deletes.action = #selector(deletesToggled)
+        deletes.setAccessibilityIdentifier("import.delete-after")
         destinations.font = .systemFont(ofSize: 11)
 
         let (folderRows, nameRows) = (folders.columnRows, names.columnRows)
@@ -126,7 +130,11 @@ final class ImportDestinationViewController: NSViewController, NSTextFieldDelega
             [Self.heading("Metadata Preset"), presets, presetNote],
         ]
         if showsCard {
-            sections.append([Self.heading("Card"), ejects, destinations])
+            sections.append([
+                Self.heading("Card"), deletes,
+                Self.note("Only imported photos are deleted, after every copy is verified. This cannot be undone."),
+                ejects, destinations,
+            ])
         }
         let stack = NSStackView(views: sections.flatMap(\.self))
         stack.orientation = .vertical
@@ -226,6 +234,8 @@ final class ImportDestinationViewController: NSViewController, NSTextFieldDelega
         }
         updatePresets()
         ejects.state = model.preferences.ejectsAfterImport ? .on : .off
+        deletes.state = model.deletesAfterImport ? .on : .off
+        deletes.isEnabled = !model.isBusy
         let lines = model.destinationLines
         destinations.stringValue = lines.joined(separator: "\n")
         destinations.isHidden = lines.isEmpty
@@ -352,6 +362,29 @@ final class ImportDestinationViewController: NSViewController, NSTextFieldDelega
 
     @objc private func ejectsToggled() {
         model.setEjectsAfterImport(ejects.state == .on)
+    }
+
+    @objc private func deletesToggled() {
+        guard deletes.state == .on else {
+            model.deletesAfterImport = false
+            return
+        }
+        deletes.state = .off
+        guard let window = view.window else { return }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Delete imported photos from the memory card?"
+        alert.informativeText = "After a successful import, only the copied photos will be permanently deleted from "
+            + "the card, after checking every destination and backup. Photos left out will stay on the card."
+        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "Enable Deletion")
+        alert.beginSheetModal(for: window) { [weak self] response in
+            MainActor.assumeIsolated {
+                guard let self, response == .alertSecondButtonReturn, !self.model.isBusy else { return }
+                self.model.deletesAfterImport = true
+                self.deletes.state = .on
+            }
+        }
     }
 
     @objc private func presetChosen() {

@@ -15,6 +15,14 @@ public enum ImageExporter {
         source: URL? = nil,
         reading files: any FileInspecting,
     ) throws {
+        if let problem = settings.subfolderProblem {
+            throw CocoaError(.fileWriteInvalidFileName, userInfo: [NSLocalizedDescriptionKey: problem])
+        }
+        if settings.usesSubfolder {
+            try FileManager.default.createDirectory(
+                at: url.deletingLastPathComponent(), withIntermediateDirectories: false,
+            )
+        }
         try place(at: url, source: source, reading: files) { temporary in
             if settings.appliesFileSizeLimit || settings.format.isJPEGXL {
                 let data = try encode(image, settings: settings, metadata: metadata)

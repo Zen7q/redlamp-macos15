@@ -187,6 +187,9 @@ public struct ExportSheet: View {
 
     /// Why Export is unavailable, if it is.
     var problem: String? {
+        if let problem = settings.subfolderProblem {
+            return problem
+        }
         if settings.naming.template.trimmingCharacters(in: .whitespaces).isEmpty {
             return "Type a name for the file."
         }

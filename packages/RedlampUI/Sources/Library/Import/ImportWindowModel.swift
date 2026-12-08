@@ -108,6 +108,8 @@ final class ImportWindowModel {
     private var regroupDue = false
     /// Photos this window has copied: shown as imported, and no longer counted as chosen.
     var copied: Set<String> = []
+    /// Opted into for this window only, never remembered for the next import.
+    var deletesAfterImport = false
 
     // The plan's settings, as typed.
     private(set) var folderText: String

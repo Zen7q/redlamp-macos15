@@ -128,6 +128,7 @@ extension ImportWindowModel {
     }
 
     private func finished(_ outcome: ImportOutcome, plan: ImportPlan) async {
+        let cleanupFailure = deletesAfterImport ? await deleteImportedCardPhotos(outcome, plan: plan) : nil
         self.outcome = outcome
         phase = .finished
         preferences.update { $0.counters = plan.counters }
@@ -149,17 +150,81 @@ extension ImportWindowModel {
         failure = outcome.state == .stopped
             ? "The import was cancelled: the photos copied so far are in place, the others are still where they were; "
             + "Roll Back moves those copied to the Trash."
-            : nil
+            : cleanupFailure
         notify(.status)
         notify(.sources)
         notify(.photos(ids: nil))
         if !placed.isEmpty {
             showInLibrary(placed.map(\.1))
         }
-        if preferences.ejectsAfterImport {
+        if preferences.ejectsAfterImport, cleanupFailure == nil {
             for source in sources where source.isCard && source.outcome?.isSafeToErase == true {
                 await eject(source.id)
             }
+        }
+    }
+
+    /// Never erases a card or a folder: only this run's photo files, rechecked against every verified copy.
+    func deleteImportedCardPhotos(_ outcome: ImportOutcome, plan: ImportPlan) async -> String? {
+        guard !Task.isCancelled, outcome.id == plan.id, outcome.state == .finished,
+              outcome.failures.isEmpty, outcome.sidecarsFailed.isEmpty,
+              outcome.verified == plan.items.count else { return nil }
+        let cards = sources.filter { card in
+            card.isCard && !card.source.medium.isReadOnly && !card.source.medium.isInternal
+                && !card.source.medium.isRootFileSystem
+                && outcome.sources.first(where: { $0.id == card.id })?.isSafeToErase == true
+        }.map(\.source)
+        let (fileSystem, destinationFileSystem) = (fileSystem, destinationFileSystem)
+        let stopped = Mutex(false)
+        let cleanup: @Sendable () -> String? = {
+            do {
+                for card in cards {
+                    for item in plan.items where item.source == card.id {
+                        for copy in item.photos {
+                            if stopped.withLock({ $0 }) {
+                                throw CancellationError()
+                            }
+                            let source = URL(fileURLWithPath: copy.source)
+                            let root = card.photosFolder.standardizedFileURL.resolvingSymlinksInPath().path + "/"
+                            guard !copy.isDirectory,
+                                  source.standardizedFileURL.resolvingSymlinksInPath().path.hasPrefix(root),
+                                  let uuid = card.volume.uuid,
+                                  try fileSystem.volume(of: source).uuid == uuid else {
+                                throw CocoaError(.fileReadUnknown)
+                            }
+                            let attributes = try fileSystem.attributes(of: source)
+                            guard !attributes.isDirectory, attributes.size == copy.size,
+                                  attributes.modified == copy.modified else {
+                                throw CocoaError(.fileReadUnknown)
+                            }
+                            let original = try FileDigest(of: source, in: fileSystem)
+                            for target in plan.targets(of: copy) {
+                                guard source.resolvingSymlinksInPath() != target.resolvingSymlinksInPath(),
+                                      try FileDigest(of: target, in: destinationFileSystem) == original else {
+                                    throw CocoaError(.fileReadCorruptFile)
+                                }
+                            }
+                            guard try fileSystem.attributes(of: source) == attributes else {
+                                throw CocoaError(.fileReadUnknown)
+                            }
+                            try fileSystem.removeItem(at: source)
+                        }
+                    }
+                }
+                return nil
+            } catch {
+                return "The import is safe, but card cleanup stopped: \(error.localizedDescription) "
+                    + "The remaining originals were left on the card."
+            }
+        }
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                DispatchQueue.global(qos: .utility).async {
+                    continuation.resume(returning: cleanup())
+                }
+            }
+        } onCancel: {
+            stopped.withLock { $0 = true }
         }
     }
 
