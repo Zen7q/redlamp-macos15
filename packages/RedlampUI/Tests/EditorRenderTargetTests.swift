@@ -67,8 +67,8 @@ struct EditorRenderTargetTests {
             #expect(x + Double(frame.targetSize.width) >= visible.maxX - 1e-6)
             #expect(y + Double(frame.targetSize.height) >= visible.maxY - 1e-6)
             #expect(x >= visible.minX - guardBand - 1 && y >= visible.minY - guardBand - 1)
-            #expect(Double(frame.targetSize.width) <= visible.width + 2 * guardBand + 2)
-            #expect(Double(frame.targetSize.height) <= visible.height + 2 * guardBand + 2)
+            #expect(Double(frame.targetSize.width) <= Double(visible.width) + 2 * guardBand + 2)
+            #expect(Double(frame.targetSize.height) <= Double(visible.height) + 2 * guardBand + 2)
         }
 
         let ended = engine.renders.count

@@ -198,7 +198,7 @@ struct LibraryThemeTests {
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let components = color?.converted(to: space, intent: .defaultIntent, options: nil)?.components
         else { return nil }
-        return components.map { ($0 * 1000).rounded() / 1000 }
+        return components.map { (Double($0) * 1000).rounded() / 1000 }
     }
 
     static func close(_ color: [Double], _ other: [Double]) -> Bool {

@@ -179,7 +179,8 @@ struct FilmstripTests {
         collectionView.dataSource = source
         collectionView.collectionViewLayout = layout
         collectionView.reloadData()
-        #expect(layout.collectionViewContentSize == NSSize(width: 10 + 20000 * 96 + 19999 * 6 + 10, height: 82))
+        let contentWidth = 10 + 20000 * 96 + 19999 * 6 + 10
+        #expect(layout.collectionViewContentSize == NSSize(width: contentWidth, height: 82))
         #expect(layout.frame(ofItem: 0) == CGRect(x: 10, y: 6, width: 96, height: 70))
         #expect(layout.frame(ofItem: 3) == CGRect(x: 316, y: 6, width: 96, height: 70))
         #expect(layout.items(in: CGRect(x: 0, y: 0, width: 900, height: 82)) == 0 ..< 9)
