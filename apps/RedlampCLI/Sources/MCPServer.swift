@@ -283,7 +283,8 @@ extension MCPServer {
     private func studioTool(_ name: String, _ args: [String: Any]) async throws -> [String: Any] {
         switch name {
         case "fingerprint":
-            let images = try (args["images"] as? [String] ?? []).map(imageURL)
+            let imagePaths: [String] = args["images"] as? [String] ?? []
+            let images = try imagePaths.map { try imageURL($0) }
             let print: StyleFingerprint = if let recipeArgument = args["recipe"] {
                 try await StyleFitter(renderer: renderer(), images: images).fingerprint(of: recipe(recipeArgument))
             } else {
@@ -304,7 +305,8 @@ extension MCPServer {
             if let given = args["target"] {
                 target = try decode(StyleFingerprint.self, from: given)
             } else {
-                let references = try (args["references"] as? [String] ?? []).map(imageURL)
+                let referencePaths: [String] = args["references"] as? [String] ?? []
+                let references = try referencePaths.map { try imageURL($0) }
                 guard !references.isEmpty else { throw RPCError(code: -32602, message: "pass references or target") }
                 target = try StyleFingerprint.average(references.map(fingerprint(of:)))
             }
