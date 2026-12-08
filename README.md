@@ -23,6 +23,29 @@
   <a href="https://ko-fi.com/pdcgomes"><img src="https://img.shields.io/badge/support-Ko--fi-E0402E?style=flat&logo=kofi&logoColor=white&labelColor=57504E" alt="Support Redlamp on Ko-fi"></a>
 </p>
 
+## macOS 15 compatibility fork
+
+This is an unofficial [macOS 15 fork](https://github.com/Zen7q/redlamp-macos15) of [pdcgomes/redlamp](https://github.com/pdcgomes/redlamp). It targets Apple Silicon Macs running macOS 15.0 or later and has been tested on an Apple M3 with macOS 15.7.3. The application is still named **Redlamp**.
+
+The original project description, README content and **MPL-2.0 license** are preserved. The upstream download links, macOS 26 requirements and release instructions elsewhere in this README describe the original project, not this fork.
+
+### Changes and additions in this fork
+
+- The deployment target is macOS 15.0, with fallback interface materials for APIs introduced in macOS 26.
+- MLX Swift is pinned to 0.31.4 for the Swift 6.2 toolchain used by this build.
+- The library's text index uses a compatible SQLite trigram tokenizer on macOS 15. This restores library startup and the existing Move to Trash context menu and Command-Delete shortcut.
+- The floating zoom controls keep a compact size.
+- The import grid has a **Select All** checkbox, including a mixed state for a partial selection.
+- Import can optionally **delete imported photos from a memory card** after confirmation. The option is off in each new window. Only successfully imported photo files are deleted, after checking every destination and backup against the original. Unselected photos and ordinary folder sources are left alone.
+- Export has **Put in Subfolder**, with a folder name that the application creates automatically. Export presets remember the choice.
+- Existing UI test expressions have been adjusted to compile with Swift 6.2.
+
+The 29 targeted import, deletion and export-dialog tests pass. The complete upstream test suites are not fully passing on this Mac; failures include unavailable ImageIO AVIF encoding and locale, layout and toolchain assumptions. AI features and Apple Photos import have not been independently validated for this adaptation.
+
+The macOS 15 DMG contains an optimized, ad-hoc-signed Release build. It is not signed with an Apple Developer ID or notarized by Apple, so macOS may display a security warning. It does not use the upstream automatic-update feed.
+
+---
+
 Redlamp is built from scratch in Swift and Metal for Apple Silicon. It focuses on one thing, *developing* photos, and aims to do it faster and more natively than anything else on the platform.
 
 ![Redlamp editing a Sony α7R V raw file](docs/images/hero.png)
